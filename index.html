@@ -1,0 +1,91 @@
+<box background="#FFF1D9" theme="light" radius="2xl" padding={3} gap={3}>
+  <box background="#FF7096" radius="xl" padding={3} align="center">
+    <title color="#FFFFFF" size="2xl">これであなたも</title>
+    <title color="#FFE66D" size="2xl">一流一般人！！</title>
+    <title size="2xl">🏆 🌈 🎯</title>
+    <text color="#FFFFFF" size="sm">珍雑学クイズに挑戦！</text>
+  </box>
+  {@body const sets=[
+    {name:"スポーツ珍プレー",emoji:"⚽",qs:[
+      ["ゴルフで選手のボールが観客の膝の上に着地したら？",["観客の膝からプレーした","ボールを打ち直した","記念ボールとして贈った"],0,"実際に観客の膝の上にボールが止まる珍事がありました。"],
+      ["野球で外野手の頭にボールが当たってホームランになった選手は？",["ホセ・カンセコ","イチロー","松井秀喜"],0,"カンセコの頭に当たった打球がスタンドに入りました。"],
+      ["試合中に飛んできたコウモリを捕まえたNBA選手は？",["マイケル・ジョーダン","マヌ・ジノビリ","レブロン・ジェームズ"],1,"ジノビリは試合中にコウモリを捕まえたことがあります。"],
+      ["NFLのボー・ジャクソンが得点後に走っていった場所は？",["観客席","トンネル","審判室"],1,"勢い余ってトンネルまで走った珍プレーです。"],
+      ["サッカーの試合でピッチに乱入することがあるのは？",["動物","時計","芝生"],0,"動物が乱入して試合が中断することがあります。"]
+    ]},
+    {name:"動物のおもしろ雑学",emoji:"🐼",qs:[
+      ["ウォンバットのフンの意外な特徴は？",["四角い","星形","三角形"],0,"ウォンバットのフンは立方体のような形です。"],
+      ["ナマケモノが地上で動くときの特徴は？",["とても速い","かなりゆっくり","後ろ向きだけ"],1,"地上では特に動きがゆっくりです。"],
+      ["フラミンゴの体がピンク色なのはなぜ？",["生まれつき","食べ物の色素","日焼け"],1,"エサに含まれる色素が羽の色に影響します。"],
+      ["カタツムリの歯の特徴は？",["何千本もある","1本だけ","歯がない"],0,"細かい歯が並ぶ歯舌を持っています。"],
+      ["コアラの指紋は何に似ている？",["人間の指紋","犬の鼻紋","鳥の足跡"],0,"人間の指紋と非常によく似ています。"]
+    ]},
+    {name:"特産品・全国2位クイズ",emoji:"🍈",qs:[
+      ["青森県の代表的な全国2位の農産物は？",["りんご","にんにく","ごぼう"],1,"青森県はにんにくの有力な産地です。"],
+      ["福島県の代表的な全国2位の農産物は？",["きゅうり","桃","梨"],0,"福島県はきゅうりの有力な産地です。"],
+      ["全国有数の西洋なしの産地として知られる県は？",["山形県","沖縄県","高知県"],0,"山形県は西洋なしの有名な産地です。"],
+      ["栃木県の全国上位の農産物は？",["いちご","にら","かんぴょう"],1,"栃木県はにらの主要産地です。"],
+      ["愛知県の全国上位の農産物は？",["キャベツ","米","りんご"],0,"愛知県はキャベツの主要産地です。"]
+    ]}
+  ]}
+  {@body const [cat,setCat]=DIL.useState(-1)}
+  {@body const [n,setN]=DIL.useState(0)}
+  {@body const [score,setScore]=DIL.useState(0)}
+  {@body const [pick,setPick]=DIL.useState(-1)}
+  {@body const [done,setDone]=DIL.useState(false)}
+  {@body const q=cat<0?null:sets[cat].qs[n]}
+  {@body const reset=()=>{setCat(-1);setN(0);setScore(0);setPick(-1);setDone(false)}}
+  {#if cat===-1}
+    **挑戦するジャンルを選んでね！**
+    {#each sets as s,i}
+      <pressable background={["#D8ECFF","#DDF5E4","#FFE8C5"][i]} padding={3} radius="xl" direction="row" align="center" gap={3} onClick={()=>{setCat(i);setN(0);setScore(0);setPick(-1);setDone(false)}}>
+        <title size="2xl">{s.emoji}</title>
+        <box flex="1" gap={0}>**{s.name}**<text color="#666666" size="xs">全5問・3択</text></box>
+        <icon name="chevron-right"/>
+      </pressable>
+    {/each}
+  {:else if done}
+    <box align="center" padding={3} gap={2}>
+      <title size="2xl">{score===5?"👑":score>=2?"🏆":score===1?"📚":"🌱"}</title>
+      <title color="#383044" size="xl">{score===5?"一流一般人！！":score>=2?"一般人":score===1?"勉強不足":"まだまだこれから！"}</title>
+      <title size="2xl" color="#FF6388">{score} / 5 問正解</title>
+      <title size="xl">{score*20}%</title>
+    </box>
+    <button block onClick={()=>{setN(0);setScore(0);setPick(-1);setDone(false)}}>🔄 もう一度挑戦</button>
+    <button block color="secondary" variant="outline" onClick={reset}>ジャンル選択へ</button>
+  {:else}
+    <row justify="between">
+      <badge color="info">{sets[cat].emoji} {sets[cat].name}</badge>
+      **⭐ {score} 点**
+    </row>
+    <box background="#E8DED0" radius="full" height="9px" clip>
+      <box background="#FF7096" height="9px" width={`${(n+1)*20}%`} radius="full"/>
+    </box>
+    <text color="#777777" size="xs">QUESTION {n+1} / 5</text>
+    <box background="#FFFFFF" radius="xl" padding={3} gap={3}>
+      <title color="#383044" size="lg">{q[0]}</title>
+      {#each q[1] as opt,i}
+        <pressable disabled={pick!==-1} background={pick===-1?"#FFF6E9":i===q[2]?"#DDF5E4":pick===i?"#FFE0E5":"#F3F1EF"} border={{size:pick!==-1&&(i===q[2]||i===pick)?2:1,color:pick!==-1&&i===q[2]?"#51BB72":pick===i?"#E97890":"#EAE4DC"}} radius="lg" padding={3} direction="row" align="center" gap={2} onClick={()=>{if(pick===-1){setPick(i);if(i===q[2])setScore(s=>s+1)}}}>
+          <badge color="warning">{["A","B","C"][i]}</badge>
+          <box flex="1">**{opt}**</box>
+          {#if pick!==-1&&i===q[2]}<icon name="check-circle-filled" color="success"/>{:else if pick===i}<icon name="x-circle" color="danger"/>{/if}
+        </pressable>
+      {/each}
+      {#if pick!==-1}
+        <box background={pick===q[2]?"#E1F6E6":"#FFF0E6"} radius="lg" padding={3} gap={1}>
+          **{pick===q[2]?"🎉 大正解！！":"😢 おしい！"}**
+          <text color="#49404A" size="sm">正解：{q[1][q[2]]}</text>
+          <text color="#49404A" size="sm">{q[3]}</text>
+        </box>
+        <button block onClick={()=>{if(n===4)setDone(true);else{setN(x=>x+1);setPick(-1)}}}>{n===4?"結果を見る 🏆":"次の問題へ →"}</button>
+      {/if}
+    </box>
+    <button block color="secondary" variant="outline" onClick={reset}>ジャンル選択に戻る</button>
+  {/if}
+  <divider color="#E5D7C5"/>
+  **🏅 称号判定**
+  - 0問：🌱 まだまだこれから！
+  - 1問：📚 勉強不足
+  - 2〜4問：🏆 一般人
+  - 5問：👑 一流一般人！！
+</box>
